@@ -1,0 +1,26 @@
+[
+  {
+    "doc_id": "inc-checkout-204",
+    "title": "Checkout Latency Incident Review",
+    "doc_type": "experiment",
+    "content": "Checkout p95 latency dropped from 920 ms to 310 ms after Redis cache warmup was moved before traffic shift and a missing index was added on orders.customer_id.",
+    "tags": [
+      "checkout",
+      "latency",
+      "redis",
+      "database-index"
+    ]
+  },
+  {
+    "doc_id": "sop-deploy-12",
+    "title": "Production Rollback SOP",
+    "doc_type": "sop",
+    "content": "Rollback if two consecutive health checks fail after canary promotion or if error budget burn exceeds 3 percent in 15 minutes.",
+    "tags": [
+      "deployment",
+      "rollback",
+      "canary",
+      "health-check"
+    ]
+  }
+]

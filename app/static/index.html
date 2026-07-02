@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Process Atlas Assistant</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #eef4ff;
+        --muted: #9aa8c7;
+        --bg: #08111f;
+        --card: #101b2f;
+        --card-2: #0d1729;
+        --line: rgba(255, 255, 255, 0.11);
+        --blue: #4f8cff;
+        --cyan: #43d9ff;
+        --green: #5cf2b2;
+        --amber: #ffd166;
+        --red: #ff6b7a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          linear-gradient(rgba(79, 140, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(79, 140, 255, 0.05) 1px, transparent 1px),
+          radial-gradient(circle at top right, rgba(67, 217, 255, 0.16), transparent 34rem),
+          var(--bg);
+        background-size: 30px 30px, 30px 30px, auto, auto;
+      }
+
+      main {
+        width: min(1240px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0 40px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        border: 1px solid var(--line);
+        background: rgba(16, 27, 47, 0.88);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.26);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .mark {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        color: #06101f;
+        font-weight: 950;
+        background: linear-gradient(135deg, var(--cyan), var(--green));
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        letter-spacing: 0;
+      }
+
+      .sub {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .pill {
+        display: inline-flex;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.06);
+        padding: 8px 11px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 850;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr) 360px;
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .lane,
+      .case-header,
+      .query-card,
+      .evidence {
+        border: 1px solid var(--line);
+        background: rgba(16, 27, 47, 0.9);
+        border-radius: 16px;
+        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.23);
+      }
+
+      .lane {
+        min-height: 680px;
+        padding: 14px;
+      }
+
+      .lane-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .lane-title h2 {
+        margin: 0;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .count {
+        min-width: 30px;
+        text-align: center;
+        border-radius: 999px;
+        padding: 4px 8px;
+        background: rgba(67, 217, 255, 0.12);
+        color: #bff3ff;
+        font-weight: 850;
+        font-size: 12px;
+      }
+
+      .case-file {
+        width: 100%;
+        text-align: left;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.045);
+        border-radius: 12px;
+        padding: 12px;
+        color: var(--ink);
+        box-shadow: none;
+        cursor: pointer;
+        margin-bottom: 10px;
+      }
+
+      .case-file.active {
+        border-color: rgba(67, 217, 255, 0.62);
+        box-shadow: 0 0 0 3px rgba(67, 217, 255, 0.1);
+      }
+
+      .case-file strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+
+      .case-file span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .case-tag {
+        display: inline-block;
+        margin: 8px 6px 0 0;
+        border-radius: 999px;
+        padding: 4px 7px;
+        background: rgba(92, 242, 178, 0.1);
+        color: var(--green);
+        font-weight: 850;
+        font-size: 11px;
+      }
+
+      .workbench {
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .case-header,
+      .query-card,
+      .evidence {
+        padding: 16px;
+      }
+
+      .case-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 180px;
+        gap: 14px;
+      }
+
+      .case-header h2 {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 4vw, 52px);
+        line-height: 1;
+        letter-spacing: 0;
+        background: linear-gradient(100deg, var(--cyan), var(--blue), var(--green));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .case-header p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .stamp {
+        align-self: start;
+        border: 2px solid rgba(92, 242, 178, 0.38);
+        color: var(--green);
+        transform: rotate(2deg);
+        border-radius: 10px;
+        padding: 14px;
+        text-align: center;
+        font-weight: 950;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        background: rgba(92, 242, 178, 0.06);
+      }
+
+      label {
+        display: grid;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 850;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(4, 10, 20, 0.65);
+        color: var(--ink);
+        padding: 11px 12px;
+        font: inherit;
+        outline: none;
+      }
+
+      textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: rgba(67, 217, 255, 0.65);
+        box-shadow: 0 0 0 3px rgba(67, 217, 255, 0.1);
+      }
+
+      .grid-two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      button {
+        cursor: pointer;
+        border: 0;
+        border-radius: 10px;
+        padding: 11px 13px;
+        color: #06101f;
+        background: var(--cyan);
+        font-weight: 850;
+        box-shadow: 0 12px 24px rgba(67, 217, 255, 0.18);
+      }
+
+      button.primary {
+        background: linear-gradient(135deg, var(--cyan), var(--green));
+      }
+
+      button.secondary {
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+        box-shadow: none;
+      }
+
+      button:disabled {
+        opacity: 0.7;
+        cursor: wait;
+      }
+
+      .evidence-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .evidence-card {
+        min-height: 176px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
+        padding: 14px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .evidence-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 5px;
+        background: var(--green);
+      }
+
+      .evidence-card.sop::before {
+        background: var(--blue);
+      }
+
+      .evidence-card.note::before {
+        background: var(--amber);
+      }
+
+      .evidence-card h3 {
+        margin: 8px 0 8px;
+        font-size: 16px;
+      }
+
+      .evidence-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .context-panel {
+        position: sticky;
+        top: 16px;
+      }
+
+      .metric-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .metric {
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.045);
+        padding: 12px;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 24px;
+      }
+
+      pre {
+        min-height: 396px;
+        max-height: 560px;
+        overflow: auto;
+        margin: 0;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: #030712;
+        color: #edf4ff;
+        padding: 16px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        font-size: 13px;
+      }
+
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      a {
+        color: var(--cyan);
+      }
+
+      @media (max-width: 980px) {
+        .board,
+        .case-header,
+        .evidence-grid,
+        .grid-two {
+          grid-template-columns: 1fr;
+        }
+
+        .lane {
+          min-height: auto;
+        }
+
+        .context-panel {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="topbar">
+        <div class="brand">
+          <div class="mark">PA</div>
+          <div>
+            <h1>Process Atlas Assistant</h1>
+            <p class="sub">Software engineering knowledge board for incidents, deploy SOPs, and experiment logs.</p>
+          </div>
+        </div>
+        <div class="pill">JSON store + token retrieval + FastAPI</div>
+      </section>
+
+      <section class="board">
+        <aside class="lane">
+          <div class="lane-title">
+            <h2>Sample Cases</h2>
+            <span class="count" id="caseCount">3</span>
+          </div>
+          <div id="caseList"></div>
+        </aside>
+
+        <section class="workbench">
+          <div class="case-header">
+            <div>
+              <h2 id="caseTitle">Checkout API Latency Incident</h2>
+              <p id="caseSummary">
+                Gather incident notes, runbook steps, and experiment logs to answer why checkout latency improved after cache and database changes.
+              </p>
+            </div>
+            <div class="stamp">Handoff Ready</div>
+          </div>
+
+          <div class="query-card">
+            <label>
+              Investigation question
+              <input id="query" value="why did checkout p95 latency improve after cache warmup and database index changes" />
+            </label>
+            <div class="grid-two">
+              <label>
+                New document title
+                <input id="docTitle" value="Checkout Latency Incident Review" />
+              </label>
+              <label>
+                Document type
+                <select id="docType">
+                  <option value="experiment">experiment</option>
+                  <option value="sop">sop</option>
+                  <option value="note">note</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-two">
+              <label>
+                Document ID
+                <input id="docId" value="inc-checkout-204" />
+              </label>
+              <label>
+                Tags
+                <input id="tags" value="checkout, latency, redis, database-index" />
+              </label>
+            </div>
+            <label style="margin-top: 12px">
+              Incident note / SOP / experiment log
+              <textarea id="content">Checkout p95 latency dropped from 920 ms to 310 ms after Redis cache warmup was moved before traffic shift and a missing index was added on orders.customer_id.</textarea>
+            </label>
+            <div class="actions">
+              <button class="primary" id="seedBtn">Load Case Pack</button>
+              <button id="ingestBtn">Ingest Current Note</button>
+              <button class="primary" id="queryBtn">Generate Handoff Context</button>
+              <button class="secondary" id="docsBtn">API Docs</button>
+            </div>
+          </div>
+
+          <div class="evidence">
+            <div class="lane-title">
+              <h2>Retrieved Evidence</h2>
+              <span class="count" id="evidenceCount">0</span>
+            </div>
+            <div class="evidence-grid" id="evidenceGrid">
+              <article class="evidence-card">
+                <div class="meta"><span>waiting</span><span>score --</span></div>
+                <h3>No context generated yet</h3>
+                <p>Load a case pack, then generate handoff context to see ranked evidence cards here.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <aside class="lane context-panel">
+          <div class="lane-title">
+            <h2>Assistant Output</h2>
+            <span class="count" id="status">Ready</span>
+          </div>
+          <div class="metric-row">
+            <div class="metric"><span>Indexed docs</span><strong id="docCount">0</strong></div>
+            <div class="metric"><span>Top score</span><strong id="topScore">--</strong></div>
+          </div>
+          <pre id="result">Choose a sample case, load the case pack, then generate handoff context.</pre>
+          <div class="footer">
+            <span>Demo URL: /</span>
+            <a href="/docs">Open /docs</a>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const cases = [
+        {
+          id: "latency",
+          title: "Checkout API Latency Incident",
+          summary: "Answer why checkout p95 latency improved after cache warmup and database indexing changes.",
+          query: "why did checkout p95 latency improve after cache warmup and database index changes",
+          activeDoc: {
+            doc_id: "inc-checkout-204",
+            title: "Checkout Latency Incident Review",
+            doc_type: "experiment",
+            content: "Checkout p95 latency dropped from 920 ms to 310 ms after Redis cache warmup was moved before traffic shift and a missing index was added on orders.customer_id.",
+            tags: ["checkout", "latency", "redis", "database-index"]
+          },
+          pack: [
+            {
+              doc_id: "inc-checkout-204",
+              title: "Checkout Latency Incident Review",
+              doc_type: "experiment",
+              content: "Checkout p95 latency dropped from 920 ms to 310 ms after Redis cache warmup was moved before traffic shift and a missing index was added on orders.customer_id.",
+              tags: ["checkout", "latency", "redis", "database-index"]
+            },
+            {
+              doc_id: "sop-cache-17",
+              title: "Redis Cache Warmup Runbook",
+              doc_type: "sop",
+              content: "Before enabling checkout traffic, run cache warmup for product, promotion, and tax keys to avoid cold-start p95 latency spikes.",
+              tags: ["redis", "cache-warmup", "checkout", "runbook"]
+            },
+            {
+              doc_id: "note-db-query",
+              title: "Orders Query Review Note",
+              doc_type: "note",
+              content: "Database review found sequential scans on orders.customer_id during checkout status lookup; adding the index reduced query time.",
+              tags: ["database-index", "orders", "query-plan", "latency"]
+            }
+          ]
+        },
+        {
+          id: "deploy",
+          title: "CI/CD Rollback SOP",
+          summary: "Retrieve the deploy runbook and incident notes needed to decide when to rollback a failed release.",
+          query: "when should we rollback deployment after failed health checks and error budget burn",
+          activeDoc: {
+            doc_id: "sop-deploy-12",
+            title: "Production Rollback SOP",
+            doc_type: "sop",
+            content: "Rollback if two consecutive health checks fail after canary promotion or if error budget burn exceeds 3 percent in 15 minutes.",
+            tags: ["deployment", "rollback", "canary", "health-check"]
+          },
+          pack: [
+            {
+              doc_id: "sop-deploy-12",
+              title: "Production Rollback SOP",
+              doc_type: "sop",
+              content: "Rollback if two consecutive health checks fail after canary promotion or if error budget burn exceeds 3 percent in 15 minutes.",
+              tags: ["deployment", "rollback", "canary", "health-check"]
+            },
+            {
+              doc_id: "inc-auth-88",
+              title: "Auth Service Canary Failure",
+              doc_type: "note",
+              content: "Canary failed readiness checks after migration flag enabled; rollback restored login success rate within six minutes.",
+              tags: ["auth-service", "canary", "rollback", "readiness"]
+            },
+            {
+              doc_id: "exp-deploy-metrics",
+              title: "Deploy Guardrail Experiment",
+              doc_type: "experiment",
+              content: "Experiment showed automated rollback should trigger on sustained 5xx increase plus health check failure, not only CPU saturation.",
+              tags: ["deployment", "guardrail", "5xx", "health-check"]
+            }
+          ]
+        },
+        {
+          id: "flags",
+          title: "Feature Flag Experiment Log",
+          summary: "Find experiment notes explaining why a new recommendation feature was held at 25 percent rollout.",
+          query: "why was recommendation feature flag held at 25 percent rollout click latency errors",
+          activeDoc: {
+            doc_id: "exp-rec-101",
+            title: "Recommendation Flag Rollout",
+            doc_type: "experiment",
+            content: "Recommendation feature flag stayed at 25 percent because click latency rose by 140 ms and timeout errors doubled for mobile users.",
+            tags: ["feature-flag", "recommendations", "latency", "mobile"]
+          },
+          pack: [
+            {
+              doc_id: "exp-rec-101",
+              title: "Recommendation Flag Rollout",
+              doc_type: "experiment",
+              content: "Recommendation feature flag stayed at 25 percent because click latency rose by 140 ms and timeout errors doubled for mobile users.",
+              tags: ["feature-flag", "recommendations", "latency", "mobile"]
+            },
+            {
+              doc_id: "sop-flag-8",
+              title: "Feature Flag Ramp SOP",
+              doc_type: "sop",
+              content: "Hold rollout when p95 click latency rises above 100 ms or mobile timeout errors exceed baseline by 50 percent.",
+              tags: ["feature-flag", "rollout", "latency", "sop"]
+            },
+            {
+              doc_id: "note-mobile-rec",
+              title: "Mobile Recommendations Note",
+              doc_type: "note",
+              content: "Mobile clients retried recommendation requests after timeout, increasing backend load during 25 percent rollout.",
+              tags: ["mobile", "recommendations", "timeout", "backend-load"]
+            }
+          ]
+        }
+      ];
+
+      let activeCase = cases[0];
+
+      const caseList = document.getElementById("caseList");
+      const result = document.getElementById("result");
+      const statusEl = document.getElementById("status");
+      const docCount = document.getElementById("docCount");
+      const topScore = document.getElementById("topScore");
+      const evidenceGrid = document.getElementById("evidenceGrid");
+      const evidenceCount = document.getElementById("evidenceCount");
+
+      function setStatus(value) {
+        statusEl.textContent = value;
+      }
+
+      function setFormFromCase(item) {
+        activeCase = item;
+        document.getElementById("caseTitle").textContent = item.title;
+        document.getElementById("caseSummary").textContent = item.summary;
+        document.getElementById("query").value = item.query;
+        document.getElementById("docId").value = item.activeDoc.doc_id;
+        document.getElementById("docTitle").value = item.activeDoc.title;
+        document.getElementById("docType").value = item.activeDoc.doc_type;
+        document.getElementById("content").value = item.activeDoc.content;
+        document.getElementById("tags").value = item.activeDoc.tags.join(", ");
+        renderCases();
+      }
+
+      function renderCases() {
+        caseList.innerHTML = "";
+        cases.forEach((item) => {
+          const button = document.createElement("button");
+          button.className = `case-file ${item.id === activeCase.id ? "active" : ""}`;
+          button.innerHTML = `
+            <strong>${item.title}</strong>
+            <span>${item.summary}</span>
+            ${item.activeDoc.tags.slice(0, 3).map((tag) => `<em class="case-tag">${tag}</em>`).join("")}
+          `;
+          button.addEventListener("click", () => setFormFromCase(item));
+          caseList.appendChild(button);
+        });
+      }
+
+      function currentDocument() {
+        return {
+          doc_id: document.getElementById("docId").value,
+          title: document.getElementById("docTitle").value,
+          doc_type: document.getElementById("docType").value,
+          content: document.getElementById("content").value,
+          tags: document.getElementById("tags").value.split(",").map((tag) => tag.trim()).filter(Boolean)
+        };
+      }
+
+      async function ingestDocument(doc) {
+        const response = await fetch("/documents/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(doc)
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          throw new Error(JSON.stringify(body, null, 2));
+        }
+        return body;
+      }
+
+      async function loadCasePack() {
+        setStatus("Loading");
+        document.getElementById("seedBtn").disabled = true;
+        try {
+          for (const doc of activeCase.pack) {
+            await ingestDocument(doc);
+          }
+          result.textContent = `Loaded ${activeCase.pack.length} ${activeCase.title} documents into the JSON knowledge store.`;
+          docCount.textContent = String(activeCase.pack.length);
+          setStatus("Loaded");
+        } catch (error) {
+          result.textContent = String(error);
+          setStatus("Error");
+        } finally {
+          document.getElementById("seedBtn").disabled = false;
+        }
+      }
+
+      async function ingestCurrent() {
+        setStatus("Ingesting");
+        document.getElementById("ingestBtn").disabled = true;
+        try {
+          const body = await ingestDocument(currentDocument());
+          result.textContent = JSON.stringify(body, null, 2);
+          setStatus("Ingested");
+        } catch (error) {
+          result.textContent = String(error);
+          setStatus("Error");
+        } finally {
+          document.getElementById("ingestBtn").disabled = false;
+        }
+      }
+
+      function renderEvidence(context) {
+        const blocks = context.split("\n- [").slice(1);
+        evidenceGrid.innerHTML = "";
+        evidenceCount.textContent = String(blocks.length);
+
+        if (blocks.length === 0) {
+          evidenceGrid.innerHTML = `
+            <article class="evidence-card">
+              <div class="meta"><span>no match</span><span>score 0</span></div>
+              <h3>No ranked documents found</h3>
+              <p>Try loading a case pack or use a query with software-specific tokens.</p>
+            </article>
+          `;
+          return;
+        }
+
+        blocks.forEach((block) => {
+          const docType = (block.match(/^([a-z]+)/) || ["", "note"])[1];
+          const title = (block.match(/\] (.*?) \(score=/) || ["", "Untitled document"])[1];
+          const score = (block.match(/score=([0-9.]+)/) || ["", "0"])[1];
+          const tags = (block.match(/Tags: (.*)/) || ["", ""])[1];
+          const snippet = (block.match(/Snippet: (.*)/) || ["", ""])[1];
+
+          const card = document.createElement("article");
+          card.className = `evidence-card ${docType}`;
+          card.innerHTML = `
+            <div class="meta"><span>${docType}</span><span>score ${score}</span></div>
+            <h3>${title}</h3>
+            <p>${snippet}</p>
+            <div class="case-tag">${tags}</div>
+          `;
+          evidenceGrid.appendChild(card);
+        });
+      }
+
+      async function generateContext() {
+        setStatus("Ranking");
+        document.getElementById("queryBtn").disabled = true;
+        try {
+          const response = await fetch("/assistant/context", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: document.getElementById("query").value })
+          });
+          const body = await response.json();
+          if (!response.ok) {
+            throw new Error(JSON.stringify(body, null, 2));
+          }
+          result.textContent = body.assistant_context;
+          docCount.textContent = String(body.documents_indexed);
+          const match = body.assistant_context.match(/score=([0-9.]+)/);
+          topScore.textContent = match ? match[1] : "0";
+          renderEvidence(body.assistant_context);
+          setStatus("Ready");
+        } catch (error) {
+          result.textContent = String(error);
+          setStatus("Error");
+        } finally {
+          document.getElementById("queryBtn").disabled = false;
+        }
+      }
+
+      document.getElementById("seedBtn").addEventListener("click", loadCasePack);
+      document.getElementById("ingestBtn").addEventListener("click", ingestCurrent);
+      document.getElementById("queryBtn").addEventListener("click", generateContext);
+      document.getElementById("docsBtn").addEventListener("click", () => {
+        window.location.href = "/docs";
+      });
+
+      renderCases();
+      setFormFromCase(activeCase);
+    </script>
+  </body>
+</html>
