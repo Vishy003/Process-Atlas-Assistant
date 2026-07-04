@@ -2,6 +2,15 @@
 
 Internal engineering knowledge assistant project for organizing process notes, SOPs, and experiment logs into queryable context for LLM workflows.
 
+## What a reviewer should understand first
+
+Process Atlas helps an engineering team answer “what happened and what should we do next?” by collecting incident notes, runbooks, and experiment logs into one searchable handoff.
+
+- **Who uses it:** software engineers, SREs, release managers, or interns preparing an incident or deployment handoff.
+- **Problem it solves:** important engineering context often lives in scattered notes, so people waste time rebuilding the story during incidents and reviews.
+- **What to try in the browser:** choose a sample case, click **Load Case Pack**, then **Generate Handoff Context** to see ranked evidence and an assistant-ready summary.
+- **What makes it SWE-level:** FastAPI endpoints, JSON-backed persistence, retrieval ranking, sample case packs, and end-to-end tests.
+
 ## What it includes
 
 - FastAPI endpoints for document ingest and assistant context generation.
